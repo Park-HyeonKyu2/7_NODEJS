@@ -8,7 +8,17 @@ const PORT = 3000
 app.use(express.json())
 app.use(express.static(path.join(__dirname, "public")))
 
-const url = "mongodb+srv://gusrb914:N6ZY9o8GypMGjnsM@cluster0.dar9avt.mongodb.net/"
+// .env 파일의 값을 process.env로 불러옵니다 (Node 20.12+ 내장 기능)
+try {
+    process.loadEnvFile()
+} catch {
+    // .env 파일이 없으면 이미 설정된 환경변수를 그대로 사용합니다
+}
+
+const url = process.env.MONGO_URL
+if (!url) {
+    throw new Error("MONGO_URL 환경변수가 없습니다. .env.example을 참고해 .env를 만들어주세요.")
+}
 const client = new MongoClient(url)
 
 const dbName = "memo"
